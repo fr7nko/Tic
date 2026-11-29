@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape del Servidor: Arrays y Objetos</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff7ed;--card:#fff;--tx:#2b1a0f;--mu:#7c5a43;--ac:#ea580c;--ac2:#7c3aed;--ok:#15803d;--okb:#dcfce7;--ko:#b91c1c;--kob:#fee2e2;--bd:#fed7aa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1109;--card:#2a1b10;--tx:#ffedd5;--mu:#d6b49a;--ac:#fb923c;--ac2:#a78bfa;--ok:#4ade80;--okb:#12341d;--ko:#f87171;--kob:#451a1a;--bd:#5a3a22;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:680px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:700}
+.rooms{display:flex;gap:6px;margin-bottom:12px}.rooms i{flex:1;height:10px;border-radius:9px;background:var(--bd)}.rooms i.on{background:var(--ac2)}.rooms i.done{background:var(--ok)}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:18px;text-align:center}
+h1{font-size:1.5rem;margin:.3rem 0}h2{font-size:1.2rem;margin:.2rem 0}.big{font-size:3rem;line-height:1}
+.mu{color:var(--mu)}
+pre{background:#1e1b4b;color:#e9e5ff;text-align:left;padding:10px 12px;border-radius:10px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace;margin:10px 0}
+.opt,.go{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--bd);background:var(--bg);color:var(--tx);text-align:left}
+.go{background:var(--ac);color:#fff;border-color:var(--ac);text-align:center;font-size:1.05rem}
+.opt:hover:not(:disabled){border-color:var(--ac2)}.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.ko{background:var(--kob);border-color:var(--ko)}
+.fb{margin:8px 0;font-weight:600}.good{color:var(--ok)}.bad{color:var(--ko)}
+.keys{display:flex;gap:8px;justify-content:center;margin:12px 0}.k{width:52px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--bd);font:700 1.8rem ui-monospace,monospace}.k.on{background:var(--ac2);color:#fff}
+input{font:700 1.6rem ui-monospace,monospace;text-align:center;width:9ch;padding:8px;border-radius:12px;border:2px solid var(--ac2);background:var(--bg);color:var(--tx);letter-spacing:.3em}
+.shake{animation:s .4s}@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body><main>
+<div class="top"><span id="rm"></span><span id="hp"></span></div>
+<div class="rooms" id="pr"></div>
+<div class="card" id="v"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5);
+const R=[
+{n:'Sala 1 · El Archivo de Listas',e:'📚',d:'0',s:'Las puertas están selladas con arreglos. Responde para obtener el primer dígito.',q:[
+['const frutas = ["Manzana", "Banana", "Naranja"];\nconsole.log(frutas[2]);',['"Naranja"','"Banana"','undefined','"Manzana"'],0,'Los índices empiezan en 0, así que frutas[2] es el tercer elemento.'],
+['¿Qué muestra frutas.length?',['2','3','4','undefined'],1,'length devuelve la cantidad total de elementos: 3.']]},
+{n:'Sala 2 · El Laboratorio de Métodos',e:'🧪',d:'3',s:'Los métodos de los arreglos controlan esta sala. Obtén el segundo dígito.',q:[
+['¿Qué método agrega un elemento al final de un arreglo?',['pop()','shift()','push()','unshift()'],2,'push() agrega al final; unshift() agrega al inicio.'],
+['const colores = ["Rojo", "Verde"];\nconsole.log(colores.indexOf("Azul"));',['0','undefined','true','-1'],3,'indexOf devuelve -1 cuando el elemento no existe.']]},
+{n:'Sala 3 · La Bóveda de Objetos',e:'🗄️',d:'7',s:'Aquí todo se guarda en pares clave y valor. Consigue el tercer dígito.',q:[
+['alumno.edad = 18;\n\n¿Qué hace esta línea si edad ya existía?',['Elimina la propiedad','Crea un arreglo','Modifica el valor de la propiedad','Produce un error'],2,'La notación de punto permite leer, modificar o agregar propiedades.'],
+['Dentro de un método de un objeto, ¿a qué hace referencia this?',['Al propio objeto','A una variable global','Al último arreglo creado','A la consola'],0,'this permite acceder a las demás propiedades del mismo objeto.']]},
+{n:'Sala 4 · La Sala Final de Datos',e:'🚪',d:'8',s:'Arreglos de objetos: la estructura más usada en la web real. Último dígito.',q:[
+['const estudiantes = [\n  { nombre: "Lucas", nota: 9 },\n  { nombre: "Camila", nota: 6 },\n  { nombre: "Mateo", nota: 8 }\n];\nconsole.log(estudiantes[0].nombre);',['"Camila"','"Lucas"','9','undefined'],1,'estudiantes[0] es el primer objeto y .nombre lee su propiedad.'],
+['Con for...of e if (estudiante.nota >= 7), ¿quiénes aprueban?',['Solo Lucas','Camila y Mateo','Lucas y Mateo','Los tres'],2,'Camila tiene 6, así que no cumple nota >= 7.']]}];
+let st;const hearts=()=>'❤️'.repeat(st.hp)+'🖤'.repeat(3-st.hp);
+function hud(){$('#hp').textContent=hearts();$('#rm').textContent=st.r<4?'Sala '+(st.r+1)+' de 4':'Salida';$('#pr').innerHTML=R.map((_,i)=>`<i class="${i<st.r?'done':i==st.r?'on':''}"></i>`).join('')}
+function start(){st={r:0,q:0,hp:3,keys:[]};intro()}
+function intro(){hud();$('#v').innerHTML='<div class="big">🔐</div><h1>Escape del Servidor</h1><p class="mu">Estás atrapado en el servidor de datos. Supera 4 salas sobre arreglos y objetos de JavaScript, reúne los 4 dígitos del código y escapa. Tienes 3 vidas.</p><button class="go">▶ Empezar</button>';$('.go').onclick=room}
+function room(){hud();const r=R[st.r];$('#v').innerHTML=`<div class="big">${r.e}</div><h2>${r.n}</h2><p class="mu">${r.s}</p><button class="go">Entrar</button>`;$('.go').onclick=ask}
+function ask(){hud();const r=R[st.r],[t,o,c,e]=r.q[st.q];$('#v').innerHTML=`<p class="mu">Pregunta ${st.q+1}/2</p><pre></pre><div id="o"></div><div id="f"></div>`;
+$('pre').textContent=t;
+sh(o.map((x,i)=>[x,i])).forEach(([x,i])=>{const b=document.createElement('button');b.className='opt';b.textContent=x;b.onclick=()=>pick(b,i==c,e);$('#o').append(b)})}
+function pick(b,ok,e){[...document.querySelectorAll('.opt')].forEach(x=>x.disabled=1);
+if(ok){b.classList.add('ok');$('#f').innerHTML=`<p class="fb good">✅ ¡Correcto! ${e}</p><button class="go">Continuar</button>`;$('.go').onclick=()=>{st.q++;if(st.q<2)ask();else{st.keys.push(R[st.r].d);st.q=0;st.r++;st.r<4?open_():final()}}}
+else{b.classList.add('ko','shake');st.hp--;hud();$('#f').innerHTML=`<p class="fb bad">❌ Incorrecto. ${e}</p><button class="go">${st.hp?'Intentar de nuevo':'Ver resultado'}</button>`;$('.go').onclick=()=>st.hp?ask():over()}}
+function open_(){hud();const d=st.keys[st.keys.length-1];$('#v').innerHTML=`<div class="big">🔓</div><h2>¡Sala superada!</h2><p class="mu">Obtuviste el dígito:</p><div class="keys"><div class="k on">${d}</div></div><button class="go">Siguiente sala</button>`;$('.go').onclick=room}
+function final(){hud();$('#v').innerHTML=`<div class="big">🚪</div><h2>Puerta de salida</h2><p class="mu">Ingresa los 4 dígitos que reuniste, en orden.</p><div class="keys">${st.keys.map(k=>'<div class="k on">'+k+'</div>').join('')}</div><input id="i" maxlength="4" inputmode="numeric" aria-label="Código"><div id="f"></div><button class="go">Abrir</button>`;
+$('.go').onclick=()=>{if($('#i').value==st.keys.join(''))win();else{$('#i').classList.add('shake');$('#f').innerHTML='<p class="fb bad">Código incorrecto. Revisa los dígitos que reuniste.</p>'}}}
+function win(){$('#v').innerHTML=`<div class="big">🏆</div><h1>¡Escapaste!</h1><p>Te quedaron ${hearts()}</p><p class="mu">Dominas arreglos, métodos, objetos y arreglos de objetos.</p><button class="go">Jugar de nuevo</button>`;$('.go').onclick=start}
+function over(){$('#v').innerHTML='<div class="big">💥</div><h1>Sistema bloqueado</h1><p class="mu">Te quedaste sin vidas. Repasa la guía e inténtalo otra vez.</p><button class="go">Reintentar</button>';$('.go').onclick=start}
+start();
+</script></body></html>
